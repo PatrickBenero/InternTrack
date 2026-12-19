@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Tasks — InternTrack{% endblock %}
+{% block content %}
+<div class="it-page-header">
+  <div>
+    <h1 class="it-page-title">Tasks</h1>
+    <p class="it-page-subtitle">Filter dynamically via the REST API and update task statuses inline.</p>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <span id="it-tasks-loading" class="spinner-border spinner-border-sm text-primary d-none" role="status" aria-label="Loading tasks"></span>
+    <a class="btn btn-primary btn-sm" href="{% url 'task_create' %}">New task</a>
+  </div>
+</div>
+
+<form method="get" id="it-task-filter-form" class="it-card mb-3">
+  <div class="it-card-body py-3">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small mb-1" for="q">Search</label>
+        <input id="q" type="search" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search title or description">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small mb-1" for="project">Project</label>
+        <select id="project" name="project" class="form-select form-select-sm">
+          <option value="">All projects</option>
+          {% for proj in projects %}
+            <option value="{{ proj.pk }}" {% if project == proj.pk|stringformat:"s" %}selected{% endif %}>{{ proj.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small mb-1" for="status">Status</label>
+        <select id="status" name="status" class="form-select form-select-sm">
+          <option value="">All statuses</option>
+          {% for value, label in statuses %}
+            <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small mb-1" for="priority">Priority</label>
+        <select id="priority" name="priority" class="form-select form-select-sm">
+          <option value="">All priorities</option>
+          {% for value, label in priorities %}
+            <option value="{{ value }}" {% if priority == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Apply</button>
+        <a href="{% url 'task_list' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="it-card">
+  <div class="table-responsive">
+    <table class="table it-table">
+      <thead>
+        <tr><th>Task</th><th>Project</th><th>Status (inline update)</th><th>Priority</th><th>Due</th><th class="text-end">Action</th></tr>
+      </thead>
+      <tbody data-live-tasks-body="true">
+        {% for task in tasks %}
+          <tr>
+            <td><a class="fw-semibold" href="{% url 'task_detail' task.pk %}">{{ task.title }}</a></td>
+            <td class="text-muted small"><a href="{% url 'project_detail' task.project_id %}">{{ task.project.title }}</a></td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <span class="it-badge it-badge-{{ task.status }}" data-task-badge="{{ task.pk }}">{{ task.get_status_display }}</span>
+                <select class="form-select form-select-sm w-auto" data-task-status-select="{{ task.pk }}" aria-label="Change status for {{ task.title }}">
+                  {% for value, label in statuses %}
+                    <option value="{{ value }}" {% if task.status == value %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <span class="spinner-border spinner-border-sm text-primary d-none it-status-spinner" role="status"></span>
+              </div>
+            </td>
+            <td><span class="it-badge it-badge-{{ task.priority }}">{{ task.get_priority_display }}</span></td>
+            <td class="text-muted small">{{ task.due_date|date:"d M Y"|default:"—" }}</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'task_detail' task.pk %}">Open</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="it-empty">No tasks found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "includes/pagination.html" %}
+{% endblock %}

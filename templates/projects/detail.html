@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title }} — InternTrack{% endblock %}
+{% block content %}
+<div class="it-page-header">
+  <div>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+      <h1 class="it-page-title">{{ project.title }}</h1>
+      <span class="it-badge it-badge-{{ project.status }}">{{ project.get_status_display }}</span>
+    </div>
+    <p class="it-page-subtitle">Owner: <span class="it-mono">{{ project.owner.username }}</span> · Updated {{ project.updated_at|date:"d M Y, H:i" }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary btn-sm" href="{% url 'task_create' %}?project={{ project.pk }}">Add task</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'project_edit' project.pk %}">Edit</a>
+    <a class="btn btn-outline-danger btn-sm" href="{% url 'project_delete' project.pk %}">Delete</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="it-card h-100">
+      <div class="it-card-header fw-semibold">Overview</div>
+      <div class="it-card-body">
+        <p class="mb-3">{{ project.description|linebreaksbr }}</p>
+        {% if project.status == "on_hold" and project.hold_reason %}
+          <div class="alert alert-warning py-2 small mb-0">
+            <strong>Hold reason:</strong> {{ project.hold_reason }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="it-card h-100">
+      <div class="it-card-header fw-semibold">Schedule &amp; Progress</div>
+      <div class="it-card-body small d-grid gap-2">
+        <div class="d-flex justify-content-between"><span class="text-muted">Start date</span><span>{{ project.start_date|date:"d M Y"|default:"—" }}</span></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">Due date</span><span>{{ project.due_date|date:"d M Y"|default:"—" }}</span></div>
+        <div class="pt-2">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Completion</span>
+            <span class="fw-semibold">{{ project.progress_percent }}%</span>
+          </div>
+          <div class="it-progress"><div class="it-progress-bar" style="width: {{ project.progress_percent }}%;"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="it-card mb-4">
+  <div class="it-card-header d-flex justify-content-between align-items-center">
+    <span class="fw-semibold">Tasks ({{ tasks|length }})</span>
+    <a class="small" href="{% url 'task_list' %}?project={{ project.pk }}">Filter in tasks view</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table it-table">
+      <thead>
+        <tr><th>Title</th><th>Status</th><th>Priority</th><th>Due</th><th class="text-end">Action</th></tr>
+      </thead>
+      <tbody id="it-project-tasks-tbody">
+        {% for task in tasks %}
+          <tr>
+            <td><a class="fw-semibold" href="{% url 'task_detail' task.pk %}">{{ task.title }}</a></td>
+            <td><span class="it-badge it-badge-{{ task.status }}">{{ task.get_status_display }}</span></td>
+            <td><span class="it-badge it-badge-{{ task.priority }}">{{ task.get_priority_display }}</span></td>
+            <td class="text-muted small">{{ task.due_date|date:"d M Y"|default:"—" }}</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'task_detail' task.pk %}">Open</a></td>
+          </tr>
+        {% empty %}
+          <tr class="it-empty-row"><td colspan="5" class="it-empty">No tasks in this project yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="it-card">
+  <div class="it-card-header d-flex justify-content-between align-items-center">
+    <div>
+      <span class="fw-semibold">Quick-add dynamic tasks (via REST API)</span>
+      <span class="small text-muted d-block">Add or remove multiple rows dynamically before saving directly via <code>POST /api/tasks/</code>.</span>
+    </div>
+    <button type="button" class="btn btn-outline-primary btn-sm" id="it-add-task-row">+ Add row</button>
+  </div>
+  <div class="it-card-body">
+    <form id="it-quick-tasks-form" data-project-id="{{ project.pk }}">
+      {% csrf_token %}
+      <div id="it-quick-task-rows"></div>
+      <div class="d-flex justify-content-end mt-2">
+        <button type="submit" class="btn btn-primary btn-sm" id="it-quick-tasks-submit">Save tasks via API</button>
+      </div>
+      <div id="it-quick-tasks-status" class="d-none"></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

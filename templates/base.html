@@ -1,0 +1,119 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}InternTrack — Internship Project Management Portal{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="{% static 'css/interntrack.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg it-navbar sticky-top" aria-label="Primary navigation">
+    <div class="container">
+      <a class="navbar-brand it-brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'home' %}{% endif %}">
+        <span class="it-brand-mark" aria-hidden="true">IT</span>
+        <span>InternTrack</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        {% if user.is_authenticated %}
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+            <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">Dashboard</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if 'project' in request.resolver_match.url_name|default:'' %}active{% endif %}" href="{% url 'project_list' %}">Projects</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.url_name in 'task_list,task_create,task_detail,task_edit,task_delete,task_submit' %}active{% endif %}" href="{% url 'task_list' %}">Tasks</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.url_name == 'submission_list' %}active{% endif %}" href="{% url 'submission_list' %}">Submissions</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.url_name == 'holidays' %}active{% endif %}" href="{% url 'holidays' %}">Holidays</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.url_name == 'api_docs' %}active{% endif %}" href="{% url 'api_docs' %}">API Docs</a>
+            </li>
+            {% if is_administrator %}
+              <li class="nav-item">
+                <a class="nav-link {% if 'manage_' in request.resolver_match.url_name|default:'' %}active{% endif %}" href="{% url 'manage_home' %}">Admin</a>
+              </li>
+            {% endif %}
+          </ul>
+          <ul class="navbar-nav align-items-lg-center gap-lg-2">
+            <li class="nav-item">
+              <a class="nav-link d-inline-flex align-items-center gap-1 {% if request.resolver_match.url_name == 'notification_list' %}active{% endif %}" href="{% url 'notification_list' %}">
+                Notifications
+                {% if unread_notifications %}
+                  <span class="it-badge-count">{{ unread_notifications }}</span>
+                {% endif %}
+              </a>
+            </li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle fw-semibold text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                {{ user.username }}
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="{% url 'profile' %}">Profile</a></li>
+                <li><a class="dropdown-item" href="{% url 'activity_list' %}">Activity log</a></li>
+                <li><a class="dropdown-item" href="{% url 'settings' %}">Settings</a></li>
+                <li><a class="dropdown-item" href="{% url 'password_change' %}">Change password</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <form method="post" action="{% url 'logout' %}" class="px-3 py-1">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger w-100">Sign out</button>
+                  </form>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        {% else %}
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+            <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a></li>
+            <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'features' %}active{% endif %}" href="{% url 'features' %}">Features</a></li>
+            <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}" href="{% url 'about' %}">About</a></li>
+            <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" href="{% url 'contact' %}">Contact</a></li>
+            <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'api_docs' %}active{% endif %}" href="{% url 'api_docs' %}">API Docs</a></li>
+          </ul>
+          <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'login' %}">Sign in</a>
+            <a class="btn btn-primary btn-sm" href="{% url 'register' %}">Create account</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <main class="it-main">
+    {% include "includes/messages.html" %}
+    {% block full_bleed %}{% endblock %}
+    <div class="container py-4">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="it-footer py-3 mt-auto">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span><strong>InternTrack</strong> — Cognifyz Technologies Full Stack Development Internship Project</span>
+      <div class="d-flex gap-3">
+        <a class="text-muted" href="{% url 'about' %}">About</a>
+        <a class="text-muted" href="{% url 'features' %}">Features</a>
+        <a class="text-muted" href="{% url 'contact' %}">Contact</a>
+        <a class="text-muted" href="{% url 'api_docs' %}">API</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

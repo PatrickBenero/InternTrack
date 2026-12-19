@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}About — InternTrack{% endblock %}
+{% block content %}
+<div class="it-page-header">
+  <div>
+    <h1 class="it-page-title">About InternTrack</h1>
+    <p class="it-page-subtitle">Internship Project Management Portal built with Django, DRF, Bootstrap 5, and Vanilla JavaScript.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="it-card">
+      <div class="it-card-body d-grid gap-3">
+        <p class="mb-0">
+          InternTrack was created for the Cognifyz Technologies Full Stack Development Internship across
+          four progressive levels (eight tasks). It brings student project tracking, task management,
+          deliverable submissions, notifications, external API integration, and administrative monitoring
+          into a single maintainable web application.
+        </p>
+        <div>
+          <h2 class="h6 fw-bold">Django Adaptation Note (Task 1)</h2>
+          <p class="text-muted mb-0">
+            While the internship specification mentions Node.js, Express, and EJS as one example for Task 1,
+            InternTrack consistently implements the equivalent server-side rendering architecture using
+            Python, Django views, Django templates, URL routing, CSRF protection, and GET/POST form handling.
+          </p>
+        </div>
+        <div>
+          <h2 class="h6 fw-bold">Architecture Overview</h2>
+          <div class="table-responsive">
+            <table class="table it-table table-sm mt-2">
+              <thead>
+                <tr><th>App</th><th>Responsibility</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="it-mono">accounts</td><td>Registration, authentication, profiles, contact form, roles, validators</td></tr>
+                <tr><td class="it-mono">projects</td><td>Project CRUD, owner scoping, status rules, progress annotation</td></tr>
+                <tr><td class="it-mono">tasks</td><td>Task CRUD, inline status updates, submission uploads, signals</td></tr>
+                <tr><td class="it-mono">notifications</td><td>In-app notifications, activity log, cache helpers, Celery tasks</td></tr>
+                <tr><td class="it-mono">integrations</td><td>External Nager.Date public holiday API with caching and timeout handling</td></tr>
+                <tr><td class="it-mono">dashboard</td><td>Student dashboard, History API views, administrator management console</td></tr>
+                <tr><td class="it-mono">api</td><td>Django REST Framework ViewSets, throttling, filtering, API docs</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="it-card">
+      <div class="it-card-header fw-semibold">Technology Stack</div>
+      <div class="it-card-body">
+        <ul class="list-unstyled small d-grid gap-2 mb-0">
+          <li><strong>Backend:</strong> Python 3.12, Django 5.1, DRF 3.15</li>
+          <li><strong>Frontend:</strong> HTML5, CSS3, Bootstrap 5, Vanilla JS</li>
+          <li><strong>Database:</strong> SQLite (dev) / PostgreSQL-ready</li>
+          <li><strong>Caching &amp; Jobs:</strong> Redis &amp; Celery (graceful fallback)</li>
+          <li><strong>External API:</strong> Nager.Date Public Holidays API</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Delete Task — InternTrack{% endblock %}
+{% block content %}
+<div class="it-card mx-auto" style="max-width: 520px;">
+  <div class="it-card-header fw-semibold text-danger">Delete task</div>
+  <div class="it-card-body">
+    <p>Are you sure you want to delete <strong>{{ task.title }}</strong> from <em>{{ task.project.title }}</em>?</p>
+    <form method="post" class="d-flex gap-2">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Confirm delete</button>
+      <a class="btn btn-outline-secondary" href="{% url 'task_detail' task.pk %}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

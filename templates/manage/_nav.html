@@ -1,0 +1,9 @@
+<nav class="it-subnav" aria-label="Administrator navigation">
+  <a href="{% url 'manage_home' %}" class="{% if request.resolver_match.url_name == 'manage_home' %}active{% endif %}">Overview</a>
+  <a href="{% url 'manage_users' %}" class="{% if request.resolver_match.url_name == 'manage_users' %}active{% endif %}">Users</a>
+  <a href="{% url 'manage_projects' %}" class="{% if request.resolver_match.url_name == 'manage_projects' %}active{% endif %}">Projects</a>
+  <a href="{% url 'manage_tasks' %}" class="{% if request.resolver_match.url_name == 'manage_tasks' %}active{% endif %}">Tasks</a>
+  <a href="{% url 'manage_submissions' %}" class="{% if request.resolver_match.url_name == 'manage_submissions' %}active{% endif %}">Submissions</a>
+  <a href="{% url 'manage_stats' %}" class="{% if request.resolver_match.url_name == 'manage_stats' %}active{% endif %}">Statistics</a>
+  <a href="{% url 'manage_monitoring' %}" class="{% if request.resolver_match.url_name == 'manage_monitoring' %}active{% endif %}">Monitoring</a>
+</nav>

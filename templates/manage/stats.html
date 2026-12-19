@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Statistics — InternTrack{% endblock %}
+{% block content %}
+<div class="it-page-header">
+  <div>
+    <h1 class="it-page-title">Platform statistics</h1>
+    <p class="it-page-subtitle">Cached summary breakdown by project and task status (snapshot: <span class="it-mono">{{ stats.generated_at }}</span>).</p>
+  </div>
+</div>
+
+{% include "manage/_nav.html" %}
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="it-card h-100">
+      <div class="it-card-header fw-semibold">Projects by status</div>
+      <div class="table-responsive">
+        <table class="table it-table">
+          <thead><tr><th>Status</th><th class="text-end">Count</th></tr></thead>
+          <tbody>
+            {% for row in stats.projects_by_status %}
+              <tr>
+                <td><span class="it-badge it-badge-{{ row.status }}">{{ row.status|cut:"_"|title }}</span></td>
+                <td class="text-end fw-semibold">{{ row.total }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="2" class="it-empty">No projects yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="it-card h-100">
+      <div class="it-card-header fw-semibold">Tasks by status</div>
+      <div class="table-responsive">
+        <table class="table it-table">
+          <thead><tr><th>Status</th><th class="text-end">Count</th></tr></thead>
+          <tbody>
+            {% for row in stats.tasks_by_status %}
+              <tr>
+                <td><span class="it-badge it-badge-{{ row.status }}">{{ row.status|cut:"_"|title }}</span></td>
+                <td class="text-end fw-semibold">{{ row.total }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="2" class="it-empty">No tasks yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

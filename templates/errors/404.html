@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found — InternTrack{% endblock %}
+{% block content %}
+<div class="it-card mx-auto my-5 text-center" style="max-width: 520px;">
+  <div class="it-card-body py-5">
+    <div class="display-5 fw-bold text-primary mb-2">404</div>
+    <h1 class="h4 fw-bold mb-2">Page not found</h1>
+    <p class="text-muted mb-4">The page or record you requested does not exist or may have been moved.</p>
+    <a class="btn btn-primary" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'home' %}{% endif %}">Go back home</a>
+  </div>
+</div>
+{% endblock %}

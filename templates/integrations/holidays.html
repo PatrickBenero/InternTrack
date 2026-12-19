@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Public Holidays — InternTrack{% endblock %}
+{% block content %}
+<div class="it-page-header">
+  <div>
+    <h1 class="it-page-title">Public holiday calendar</h1>
+    <p class="it-page-subtitle">Powered by the external Nager.Date API with caching, timeout protection, and task deadline clash detection.</p>
+  </div>
+</div>
+
+<form method="get" class="it-card mb-3">
+  <div class="it-card-body py-3">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small mb-1" for="country">Country code (ISO-2)</label>
+        <input id="country" type="text" name="country" value="{{ country }}" maxlength="2" class="form-control form-control-sm text-uppercase" placeholder="IN">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small mb-1" for="year">Year</label>
+        <input id="year" type="number" name="year" value="{{ year }}" min="2000" max="2100" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-4">
+        <button type="submit" class="btn btn-primary btn-sm w-100">Check holidays</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+{% if not result.ok %}
+  <div class="alert alert-warning" role="alert">
+    <strong>External service notice:</strong> {{ result.error }}
+  </div>
+{% else %}
+  {% if result.notice %}
+    <div class="alert alert-info py-2 small" role="alert">
+      {{ result.notice }}
+    </div>
+  {% elif clashes %}
+    <div class="alert alert-danger" role="alert">
+      <div class="fw-semibold mb-1">Deadline clash alert ({{ clashes|length }})</div>
+      <ul class="mb-0 small">
+        {% for task in clashes %}
+          <li><a class="alert-link" href="{% url 'task_detail' task.pk %}">{{ task.title }}</a> is due on {{ task.due_date|date:"d M Y" }} (public holiday).</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% else %}
+    <div class="alert alert-success py-2 small" role="alert">
+      No task due dates clash with {{ country }} public holidays in {{ year }}.
+    </div>
+  {% endif %}
+
+  <div class="it-card">
+    <div class="it-card-header fw-semibold">{{ country }} Public Holidays — {{ year }} ({{ result.holidays|length }})</div>
+    <div class="table-responsive">
+      <table class="table it-table">
+        <thead>
+          <tr><th>Date</th><th>Local name</th><th>English name</th></tr>
+        </thead>
+        <tbody>
+          {% for h in result.holidays %}
+            <tr>
+              <td class="it-mono small">{{ h.date }}</td>
+              <td class="fw-semibold">{{ h.local_name }}</td>
+              <td class="text-muted">{{ h.name }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="it-empty">No holidays returned for {{ country }} in {{ year }}.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Manage Submissions — InternTrack{% endblock %}
+{% block content %}
+<div class="it-page-header">
+  <div>
+    <h1 class="it-page-title">All submissions</h1>
+    <p class="it-page-subtitle">Latest deliverables submitted by interns.</p>
+  </div>
+</div>
+
+{% include "manage/_nav.html" %}
+
+<div class="it-card">
+  <div class="table-responsive">
+    <table class="table it-table">
+      <thead>
+        <tr><th>Task</th><th>Submitted by</th><th>Notes</th><th>Files</th><th>Date</th></tr>
+      </thead>
+      <tbody>
+        {% for sub in submissions %}
+          <tr>
+            <td><a class="fw-semibold" href="{% url 'task_detail' sub.task_id %}">{{ sub.task.title }}</a></td>
+            <td class="it-mono small">{{ sub.submitted_by.username }}</td>
+            <td class="small">{{ sub.notes|truncatechars:100 }}</td>
+            <td class="small text-nowrap">
+              {% if sub.link %}<a href="{{ sub.link }}" target="_blank" rel="noopener">Link</a>{% endif %}
+              {% if sub.attachment %}{% if sub.link %} · {% endif %}<a href="{{ sub.attachment.url }}" target="_blank" rel="noopener">File</a>{% endif %}
+              {% if not sub.link and not sub.attachment %}—{% endif %}
+            </td>
+            <td class="text-muted small">{{ sub.created_at|date:"d M Y, H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="it-empty">No submissions yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "includes/pagination.html" %}
+{% endblock %}

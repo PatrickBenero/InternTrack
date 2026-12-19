@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}API Documentation — InternTrack{% endblock %}
+{% block content %}
+<div class="it-page-header">
+  <div>
+    <h1 class="it-page-title">REST API Documentation</h1>
+    <p class="it-page-subtitle">Built with Django REST Framework · Session auth · Pagination (10/page) · Filtering &amp; Search · Throttling.</p>
+  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="/api/">DRF Browsable API</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="it-card">
+      <div class="it-card-header fw-semibold">Endpoints</div>
+      <div class="table-responsive">
+        <table class="table it-table small">
+          <thead>
+            <tr><th>Methods</th><th>Endpoint</th><th>Auth / Throttle</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>POST</code></td><td class="it-mono">/api/auth/register/</td><td>Public · 30/hr</td><td>Register a new Student account</td></tr>
+            <tr><td><code>POST</code></td><td class="it-mono">/api/auth/login/</td><td>Public · 30/hr</td><td>Authenticate &amp; open session</td></tr>
+            <tr><td><code>POST</code></td><td class="it-mono">/api/auth/logout/</td><td>Auth</td><td>Terminate current session</td></tr>
+            <tr><td><code>GET, PATCH</code></td><td class="it-mono">/api/auth/me/</td><td>Auth</td><td>Read or update current user profile</td></tr>
+            <tr><td><code>GET, POST</code></td><td class="it-mono">/api/projects/</td><td>Auth</td><td>List/create projects (<code>?status=</code>, <code>?search=</code>, <code>?ordering=</code>)</td></tr>
+            <tr><td><code>GET, PATCH, PUT, DELETE</code></td><td class="it-mono">/api/projects/&lt;id&gt;/</td><td>Owner / Admin</td><td>Retrieve, update, or delete project</td></tr>
+            <tr><td><code>GET, POST</code></td><td class="it-mono">/api/tasks/</td><td>Auth</td><td>List/create tasks (<code>?status=</code>, <code>?priority=</code>, <code>?project=</code>, <code>?search=</code>)</td></tr>
+            <tr><td><code>GET, PATCH, PUT, DELETE</code></td><td class="it-mono">/api/tasks/&lt;id&gt;/</td><td>Owner / Admin</td><td>Retrieve, update, or delete task</td></tr>
+            <tr><td><code>GET, POST, PATCH</code></td><td class="it-mono">/api/submissions/</td><td>Owner / Admin</td><td>List, create, or update submissions (<code>?task=</code>)</td></tr>
+            <tr><td><code>GET</code></td><td class="it-mono">/api/notifications/</td><td>Auth</td><td>List current user notifications</td></tr>
+            <tr><td><code>POST</code></td><td class="it-mono">/api/notifications/&lt;id&gt;/mark_read/</td><td>Owner</td><td>Mark notification as read</td></tr>
+            <tr><td><code>GET</code></td><td class="it-mono">/api/integrations/holidays/</td><td>Auth · 60/hr</td><td>Fetch public holidays (<code>?country=IN&amp;year=2026</code>)</td></tr>
+            <tr><td><code>GET</code></td><td class="it-mono">/health/</td><td>Public</td><td>Service health check JSON</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="it-card h-100">
+      <div class="it-card-header fw-semibold">Security &amp; OAuth 2.0 Notes</div>
+      <div class="it-card-body small d-grid gap-2">
+        <p class="mb-0">
+          <strong>Rate Limiting:</strong> Anon <code>100/day</code>, User <code>2000/day</code>,
+          Auth scope <code>30/hour</code>, External scope <code>60/hour</code>.
+        </p>
+        <p class="mb-0">
+          <strong>Authentication:</strong> SessionAuthentication with CSRF protection is active for all
+          protected endpoints. Non-authenticated requests return HTTP <code>403 Forbidden</code>.
+        </p>
+        <p class="mb-0 text-muted">
+          <strong>OAuth 2.0 Architecture:</strong> For third-party delegated access (e.g., Google/GitHub login
+          or external API tokens), InternTrack documents the Authorization Code + PKCE flow with client
+          credentials loaded solely from environment variables (never hardcoded). Public holiday lookups
+          use Nager.Date which requires no secret key.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="it-card">
+  <div class="it-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span class="fw-semibold">Interactive GET Tester (Fetch API)</span>
+    <span id="it-api-try-status" class="it-badge">Ready</span>
+  </div>
+  <div class="it-card-body">
+    <div class="row g-2 mb-3">
+      <div class="col-md-9">
+        <select id="it-api-try-endpoint" class="form-select form-select-sm it-mono">
+          <option value="/health/">/health/</option>
+          <option value="/api/auth/me/">/api/auth/me/</option>
+          <option value="/api/projects/">/api/projects/</option>
+          <option value="/api/tasks/">/api/tasks/</option>
+          <option value="/api/submissions/">/api/submissions/</option>
+          <option value="/api/notifications/">/api/notifications/</option>
+          <option value="/api/integrations/holidays/?country=IN&year=2026">/api/integrations/holidays/?country=IN&amp;year=2026</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-grid">
+        <button type="button" id="it-api-try-btn" class="btn btn-primary btn-sm">Send GET Request</button>
+      </div>
+    </div>
+    <pre id="it-api-try-output" class="it-log-box mb-0">Select an endpoint and click "Send GET Request".</pre>
+  </div>
+</div>
+{% endblock %}

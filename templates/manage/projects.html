@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Manage Projects — InternTrack{% endblock %}
+{% block content %}
+<div class="it-page-header">
+  <div>
+    <h1 class="it-page-title">All projects</h1>
+    <p class="it-page-subtitle">Oversee internship projects across all students.</p>
+  </div>
+</div>
+
+{% include "manage/_nav.html" %}
+
+<form method="get" class="it-card mb-3">
+  <div class="it-card-body py-3">
+    <div class="row g-2">
+      <div class="col-md-9">
+        <input type="search" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search project title or owner username">
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Search</button>
+        <a href="{% url 'manage_projects' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="it-card">
+  <div class="table-responsive">
+    <table class="table it-table">
+      <thead>
+        <tr><th>Project</th><th>Owner</th><th>Status</th><th>Progress</th><th>Due date</th></tr>
+      </thead>
+      <tbody>
+        {% for p in projects %}
+          <tr>
+            <td><a class="fw-semibold" href="{% url 'project_detail' p.pk %}">{{ p.title }}</a></td>
+            <td class="it-mono small">{{ p.owner.username }}</td>
+            <td><span class="it-badge it-badge-{{ p.status }}">{{ p.get_status_display }}</span></td>
+            <td class="small">{{ p.task_done }}/{{ p.task_total }} ({{ p.progress_percent }}%)</td>
+            <td class="text-muted small">{{ p.due_date|date:"d M Y"|default:"—" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="it-empty">No projects found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "includes/pagination.html" %}
+{% endblock %}

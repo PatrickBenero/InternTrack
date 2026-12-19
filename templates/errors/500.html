@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Server Error — InternTrack{% endblock %}
+{% block content %}
+<div class="it-card mx-auto my-5 text-center" style="max-width: 520px;">
+  <div class="it-card-body py-5">
+    <div class="display-5 fw-bold text-secondary mb-2">500</div>
+    <h1 class="h4 fw-bold mb-2">Something went wrong</h1>
+    <p class="text-muted mb-4">An unexpected error occurred and has been logged for review. Please try again shortly.</p>
+    <a class="btn btn-primary" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'home' %}{% endif %}">Go back home</a>
+  </div>
+</div>
+{% endblock %}

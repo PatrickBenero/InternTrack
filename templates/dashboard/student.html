@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — InternTrack{% endblock %}
+{% block content %}
+<div class="it-page-header">
+  <div>
+    <h1 class="it-page-title">Welcome, {{ user.first_name|default:user.username }}</h1>
+    <p class="it-page-subtitle">Your internship projects, upcoming deadlines, and recent activity.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'task_create' %}">New task</a>
+    <a class="btn btn-primary btn-sm" href="{% url 'project_create' %}">New project</a>
+  </div>
+</div>
+
+<div class="it-tab-bar" role="tablist" data-history-tabs="dashboard">
+  <a href="?view=overview" role="tab" data-tab-target="overview" aria-selected="{% if active_view == 'overview' %}true{% else %}false{% endif %}" class="it-tab-link {% if active_view == 'overview' %}active{% endif %}">Overview</a>
+  <a href="?view=deadlines" role="tab" data-tab-target="deadlines" aria-selected="{% if active_view == 'deadlines' %}true{% else %}false{% endif %}" class="it-tab-link {% if active_view == 'deadlines' %}active{% endif %}">Upcoming deadlines</a>
+  <a href="?view=activity" role="tab" data-tab-target="activity" aria-selected="{% if active_view == 'activity' %}true{% else %}false{% endif %}" class="it-tab-link {% if active_view == 'activity' %}active{% endif %}">Recent activity</a>
+</div>
+
+<section data-tab-panel="overview" class="it-fade-in {% if active_view != 'overview' %}d-none{% endif %}">
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="it-stat-card">
+        <div class="it-stat-label">Projects</div>
+        <div class="it-stat-value">{{ stats.project_count }}</div>
+        <div class="small text-muted">{{ stats.active_projects }} active</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="it-stat-card">
+        <div class="it-stat-label">Total tasks</div>
+        <div class="it-stat-value">{{ stats.task_count }}</div>
+        <div class="small text-muted">{{ stats.open_tasks }} open</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="it-stat-card">
+        <div class="it-stat-label">Submissions</div>
+        <div class="it-stat-value">{{ stats.submission_count }}</div>
+        <div class="small text-muted"><a href="{% url 'submission_list' %}">View history</a></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="it-stat-card">
+        <div class="it-stat-label">Notifications</div>
+        <div class="it-stat-value">{{ unread_notifications }}</div>
+        <div class="small text-muted"><a href="{% url 'notification_list' %}">Open inbox</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="it-card h-100">
+        <div class="it-card-header d-flex justify-content-between align-items-center">
+          <span class="fw-semibold">Upcoming tasks</span>
+          <a class="small" href="{% url 'task_list' %}">All tasks</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table it-table">
+            <thead>
+              <tr><th>Task</th><th>Priority</th><th>Status</th><th>Due</th></tr>
+            </thead>
+            <tbody>
+              {% for task in stats.upcoming %}
+                <tr>
+                  <td><a class="fw-semibold" href="{% url 'task_detail' task.id %}">{{ task.title }}</a></td>
+                  <td><span class="it-badge it-badge-{{ task.priority }}">{{ task.priority|title }}</span></td>
+                  <td><span class="it-badge it-badge-{{ task.status }}">{{ task.status|cut:"_"|title }}</span></td>
+                  <td class="text-muted small">{{ task.due_date|date:"d M Y" }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="4" class="it-empty">No upcoming tasks with due dates.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="it-card h-100">
+        <div class="it-card-header d-flex justify-content-between align-items-center">
+          <span class="fw-semibold">Recent activity</span>
+          <a class="small" href="{% url 'activity_list' %}">View log</a>
+        </div>
+        <div class="it-card-body">
+          {% for item in stats.recent_activity %}
+            <div class="{% if not forloop.last %}pb-2 mb-2 border-bottom{% endif %}">
+              <div class="small fw-semibold it-mono">{{ item.action }}</div>
+              {% if item.detail %}<div class="small text-muted">{{ item.detail }}</div>{% endif %}
+              <div class="text-muted" style="font-size: 0.75rem;">{{ item.created_at|date:"d M Y, H:i" }}</div>
+            </div>
+          {% empty %}
+            <div class="it-empty py-3">No recent activity yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-tab-panel="deadlines" class="it-fade-in {% if active_view != 'deadlines' %}d-none{% endif %}">
+  <div class="it-card">
+    <div class="it-card-header d-flex justify-content-between align-items-center">
+      <span class="fw-semibold">Upcoming task deadlines</span>
+      <a class="small" href="{% url 'holidays' %}">Check holiday clashes</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table it-table">
+        <thead>
+          <tr><th>Task</th><th>Priority</th><th>Status</th><th>Due date</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for task in stats.upcoming %}
+            <tr>
+              <td class="fw-semibold">{{ task.title }}</td>
+              <td><span class="it-badge it-badge-{{ task.priority }}">{{ task.priority|title }}</span></td>
+              <td><span class="it-badge it-badge-{{ task.status }}">{{ task.status|cut:"_"|title }}</span></td>
+              <td class="text-muted small">{{ task.due_date|date:"d M Y" }}</td>
+              <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'task_detail' task.id %}">Open</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="it-empty">No open tasks with scheduled deadlines.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section data-tab-panel="activity" class="it-fade-in {% if active_view != 'activity' %}d-none{% endif %}">
+  <div class="it-card">
+    <div class="it-card-header d-flex justify-content-between align-items-center">
+      <span class="fw-semibold">Latest account activity</span>
+      <a class="small" href="{% url 'activity_list' %}">Full history</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table it-table">
+        <thead>
+          <tr><th>Action</th><th>Detail</th><th>Timestamp</th></tr>
+        </thead>
+        <tbody>
+          {% for item in stats.recent_activity %}
+            <tr>
+              <td class="it-mono small">{{ item.action }}</td>
+              <td class="small">{{ item.detail|default:"—" }}</td>
+              <td class="text-muted small">{{ item.created_at|date:"d M Y, H:i" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="it-empty">No activity recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<p class="text-muted small mt-3 mb-0">
+  Dashboard snapshot generated: <span class="it-mono">{{ stats.generated_at }}</span> (cached up to 60s and invalidated automatically on edits).
+</p>
+{% endblock %}

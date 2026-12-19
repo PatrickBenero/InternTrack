@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — InternTrack{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="it-page-header">
+      <div>
+        <h1 class="it-page-title">{{ title }}</h1>
+        <p class="it-page-subtitle">When status is set to <strong>On hold</strong>, a hold reason field appears dynamically.</p>
+      </div>
+      <a class="btn btn-outline-secondary btn-sm" href="{% if project %}{% url 'project_detail' project.pk %}{% else %}{% url 'project_list' %}{% endif %}">Cancel</a>
+    </div>
+    <div class="it-card">
+      <div class="it-card-body">
+        <form method="post" novalidate data-validate="true">
+          {% csrf_token %}
+          {% include "includes/form_fields.html" %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Save project</button>
+            <a class="btn btn-outline-secondary" href="{% if project %}{% url 'project_detail' project.pk %}{% else %}{% url 'project_list' %}{% endif %}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

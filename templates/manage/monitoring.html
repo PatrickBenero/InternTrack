@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Monitoring — InternTrack{% endblock %}
+{% block content %}
+<div class="it-page-header">
+  <div>
+    <h1 class="it-page-title">System monitoring</h1>
+    <p class="it-page-subtitle">Cache health, Celery background job logs, request log tail, and contact inquiries.</p>
+  </div>
+  <form method="post" action="{% url 'manage_run_reminders' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary btn-sm">Run deadline reminders now</button>
+  </form>
+</div>
+
+{% include "manage/_nav.html" %}
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="it-card h-100">
+      <div class="it-card-header fw-semibold">Cache status</div>
+      <div class="it-card-body small d-grid gap-2">
+        <div><strong>Backend:</strong> <span class="it-mono">{{ cache_state.backend }}</span></div>
+        <div><strong>REDIS_URL set:</strong> {% if cache_state.redis_url_set %}Yes{% else %}No (in-process LocMemCache fallback){% endif %}</div>
+        <div>
+          <strong>Probe result:</strong>
+          {% if cache_state.ok %}
+            <span class="it-badge it-badge-completed">Healthy</span>
+          {% else %}
+            <span class="it-badge it-badge-high">Error</span>
+            <div class="text-danger mt-1">{{ cache_state.error }}</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="it-card h-100">
+      <div class="it-card-header fw-semibold">Recent Celery job activity</div>
+      <div class="table-responsive">
+        <table class="table it-table small">
+          <thead><tr><th>Job</th><th>Detail</th><th>When</th></tr></thead>
+          <tbody>
+            {% for log in job_logs %}
+              <tr>
+                <td class="it-mono">{{ log.action }}</td>
+                <td>{{ log.detail|default:"—" }}</td>
+                <td class="text-muted">{{ log.created_at|date:"d M, H:i" }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="it-empty py-3">No Celery job entries recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="it-card mb-4">
+  <div class="it-card-header fw-semibold">Request &amp; error log (last 40 lines of <code>logs/interntrack.log</code>)</div>
+  <div class="it-card-body">
+    {% if log_lines %}
+      <pre class="it-log-box mb-0">{% for line in log_lines %}{{ line }}
+{% endfor %}</pre>
+    {% else %}
+      <div class="text-muted small">No log entries written yet.</div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="it-card">
+  <div class="it-card-header fw-semibold">Recent contact messages</div>
+  <div class="table-responsive">
+    <table class="table it-table small">
+      <thead><tr><th>Name</th><th>Email</th><th>Subject</th><th>Received</th></tr></thead>
+      <tbody>
+        {% for c in contacts %}
+          <tr>
+            <td class="fw-semibold">{{ c.name }}</td>
+            <td>{{ c.email }}</td>
+            <td>{{ c.subject }}</td>
+            <td class="text-muted">{{ c.created_at|date:"d M Y, H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="it-empty py-3">No contact messages submitted yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

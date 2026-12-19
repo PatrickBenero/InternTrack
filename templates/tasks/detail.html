@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ task.title }} — InternTrack{% endblock %}
+{% block content %}
+<div class="it-page-header">
+  <div>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+      <h1 class="it-page-title">{{ task.title }}</h1>
+      <span class="it-badge it-badge-{{ task.status }}">{{ task.get_status_display }}</span>
+      <span class="it-badge it-badge-{{ task.priority }}">{{ task.get_priority_display }}</span>
+    </div>
+    <p class="it-page-subtitle">Project: <a href="{% url 'project_detail' task.project_id %}">{{ task.project.title }}</a> · Due: {{ task.due_date|date:"d M Y"|default:"Not set" }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary btn-sm" href="{% url 'task_submit' task.pk %}">Submit work</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'task_edit' task.pk %}">Edit</a>
+    <a class="btn btn-outline-danger btn-sm" href="{% url 'task_delete' task.pk %}">Delete</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="it-card h-100">
+      <div class="it-card-header fw-semibold">Description</div>
+      <div class="it-card-body">
+        <p class="mb-0">{{ task.description|default:"No description provided."|linebreaksbr }}</p>
+        {% if task.priority == "high" and task.priority_justification %}
+          <div class="alert alert-danger py-2 small mt-3 mb-0">
+            <strong>Priority justification:</strong> {{ task.priority_justification }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="it-card h-100">
+      <div class="it-card-header fw-semibold">Update status</div>
+      <div class="it-card-body">
+        <form method="post" action="{% url 'task_status' task.pk %}" class="d-grid gap-2">
+          {% csrf_token %}
+          <select name="status" class="form-select form-select-sm">
+            {% for value, label in statuses %}
+              <option value="{{ value }}" {% if task.status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-outline-primary btn-sm">Update status</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="it-card">
+  <div class="it-card-header d-flex justify-content-between align-items-center">
+    <span class="fw-semibold">Submissions ({{ submissions|length }})</span>
+    <a class="small" href="{% url 'task_submit' task.pk %}">Add submission</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table it-table">
+      <thead>
+        <tr><th>Submitted by</th><th>Notes</th><th>Link / Attachment</th><th>Date</th></tr>
+      </thead>
+      <tbody>
+        {% for sub in submissions %}
+          <tr>
+            <td class="it-mono small">{{ sub.submitted_by.username }}</td>
+            <td class="small">{{ sub.notes|linebreaksbr }}</td>
+            <td class="small">
+              {% if sub.link %}<a href="{{ sub.link }}" target="_blank" rel="noopener">External link</a>{% endif %}
+              {% if sub.attachment %}
+                {% if sub.link %}<br>{% endif %}
+                <a href="{{ sub.attachment.url }}" target="_blank" rel="noopener">Download file</a>
+              {% endif %}
+              {% if not sub.link and not sub.attachment %}—{% endif %}
+            </td>
+            <td class="text-muted small">{{ sub.created_at|date:"d M Y, H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="it-empty">No submissions yet for this task.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

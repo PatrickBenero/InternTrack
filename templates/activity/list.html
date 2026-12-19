@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Activity Log — InternTrack{% endblock %}
+{% block content %}
+<div class="it-page-header">
+  <div>
+    <h1 class="it-page-title">Activity log</h1>
+    <p class="it-page-subtitle">{% if is_administrator %}System-wide audit events across all users.{% else %}Audit trail of actions on your account.{% endif %}</p>
+  </div>
+</div>
+
+<div class="it-card">
+  <div class="table-responsive">
+    <table class="table it-table">
+      <thead>
+        <tr><th>Action</th><th>User</th><th>Detail</th><th>Timestamp</th></tr>
+      </thead>
+      <tbody>
+        {% for item in activities %}
+          <tr>
+            <td class="it-mono small">{{ item.action }}</td>
+            <td class="it-mono small text-muted">{% if item.user %}{{ item.user.username }}{% else %}system{% endif %}</td>
+            <td class="small">{{ item.detail|default:"—" }}</td>
+            <td class="text-muted small">{{ item.created_at|date:"d M Y, H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="it-empty">No activity logged yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "includes/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Projects — InternTrack{% endblock %}
+{% block content %}
+<div class="it-page-header">
+  <div>
+    <h1 class="it-page-title">Projects</h1>
+    <p class="it-page-subtitle">Organize internship deliverables, milestones, and progress.</p>
+  </div>
+  <a class="btn btn-primary btn-sm" href="{% url 'project_create' %}">New project</a>
+</div>
+
+<form method="get" class="it-card mb-3">
+  <div class="it-card-body py-3">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label small mb-1" for="q">Search</label>
+        <input id="q" type="search" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search title or description">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small mb-1" for="status">Status</label>
+        <select id="status" name="status" class="form-select form-select-sm">
+          <option value="">All statuses</option>
+          {% for value, label in statuses %}
+            <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Apply</button>
+        <a href="{% url 'project_list' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="it-card">
+  <div class="table-responsive">
+    <table class="table it-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Status</th>
+          <th>Progress</th>
+          <th>Due date</th>
+          {% if is_administrator %}<th>Owner</th>{% endif %}
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for project in projects %}
+          <tr>
+            <td>
+              <a class="fw-semibold" href="{% url 'project_detail' project.pk %}">{{ project.title }}</a>
+              <div class="small text-muted text-truncate" style="max-width: 340px;">{{ project.description }}</div>
+            </td>
+            <td><span class="it-badge it-badge-{{ project.status }}">{{ project.get_status_display }}</span></td>
+            <td style="min-width: 140px;">
+              <div class="d-flex justify-content-between small text-muted mb-1">
+                <span>{{ project.task_done }}/{{ project.task_total }} tasks</span>
+                <span>{{ project.progress_percent }}%</span>
+              </div>
+              <div class="it-progress"><div class="it-progress-bar" style="width: {{ project.progress_percent }}%;"></div></div>
+            </td>
+            <td class="text-muted small">{{ project.due_date|date:"d M Y"|default:"—" }}</td>
+            {% if is_administrator %}<td class="small it-mono">{{ project.owner.username }}</td>{% endif %}
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'project_detail' project.pk %}">Open</a>
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'project_edit' project.pk %}">Edit</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="{% if is_administrator %}6{% else %}5{% endif %}" class="it-empty">
+              No projects found. <a href="{% url 'project_create' %}">Create your first project</a>.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "includes/pagination.html" %}
+{% endblock %}

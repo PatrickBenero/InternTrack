@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Manage Users — InternTrack{% endblock %}
+{% block content %}
+<div class="it-page-header">
+  <div>
+    <h1 class="it-page-title">Manage users</h1>
+    <p class="it-page-subtitle">Activate, deactivate, or assign Student / Administrator roles.</p>
+  </div>
+</div>
+
+{% include "manage/_nav.html" %}
+
+<form method="get" class="it-card mb-3">
+  <div class="it-card-body py-3">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-9">
+        <input type="search" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search username, email, or first name">
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Search</button>
+        <a href="{% url 'manage_users' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="it-card">
+  <div class="table-responsive">
+    <table class="table it-table">
+      <thead>
+        <tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th class="text-end">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td class="small"><span class="fw-semibold it-mono">{{ u.username }}</span><div class="text-muted">{{ u.get_full_name }}</div></td>
+            <td class="small">{{ u.email }}</td>
+            <td>
+              {% if u.is_superuser or u.is_staff %}
+                <span class="it-badge it-badge-submitted">Administrator</span>
+              {% else %}
+                <span class="it-badge it-badge-active">Student</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if u.is_active %}
+                <span class="it-badge it-badge-completed">Active</span>
+              {% else %}
+                <span class="it-badge it-badge-high">Inactive</span>
+              {% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              <div class="d-inline-flex gap-1">
+                <form method="post" action="{% url 'manage_user_active' u.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">{% if u.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                </form>
+                <form method="post" action="{% url 'manage_user_role' u.pk %}">
+                  {% csrf_token %}
+                  {% if u.is_staff %}
+                    <input type="hidden" name="role" value="student">
+                    <button type="submit" class="btn btn-sm btn-outline-warning">Make Student</button>
+                  {% else %}
+                    <input type="hidden" name="role" value="administrator">
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Make Admin</button>
+                  {% endif %}
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="it-empty">No users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "includes/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}InternTrack — Internship Project Management Portal{% endblock %}
+{% block full_bleed %}
+<section class="it-hero">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <span class="it-hero-eyebrow">Cognifyz Technologies Full Stack Project</span>
+        <h1>Track internship projects, tasks, and submissions in one calm workspace.</h1>
+        <p class="text-muted fs-6 mb-4" style="max-width: 56ch;">
+          InternTrack helps interns organize milestones, submit deliverables with validation,
+          check public holiday deadline clashes, and monitor progress through a clean Django &amp; REST API portal.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-primary px-4" href="{% url 'register' %}">Create Student Account</a>
+          <a class="btn btn-outline-secondary px-4" href="{% url 'login' %}">Sign in</a>
+          <a class="btn btn-link text-decoration-none" href="{% url 'api_docs' %}">Explore REST API</a>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="it-card">
+          <div class="it-card-header fw-semibold small text-uppercase text-muted">Portal Capabilities</div>
+          <div class="it-card-body">
+            <ul class="list-unstyled mb-0 d-grid gap-3">
+              <li>
+                <div class="fw-semibold">Structured Project &amp; Task Tracking</div>
+                <div class="small text-muted">Owner-scoped CRUD, priority justifications, hold reasons, and progress tracking.</div>
+              </li>
+              <li>
+                <div class="fw-semibold">Verified Deliverable Submissions</div>
+                <div class="small text-muted">File validation, automatic status transitions, activity logs, and Celery notifications.</div>
+              </li>
+              <li>
+                <div class="fw-semibold">REST API &amp; External Integration</div>
+                <div class="small text-muted">DRF ViewSets, pagination, search/filtering, throttling, and Nager.Date holiday checks.</div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 py-2">
+  <div class="col-md-4">
+    <div class="it-stat-card h-100">
+      <div class="it-stat-label">Level 1 &amp; 2</div>
+      <div class="fw-bold fs-6 mt-2">Forms, Validation &amp; Responsive UI</div>
+      <p class="small text-muted mt-1 mb-0">CSRF-protected Django forms, client &amp; server validation, password strength meter, conditional fields, and History API tabs.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="it-stat-card h-100">
+      <div class="it-stat-label">Level 3</div>
+      <div class="fw-bold fs-6 mt-2">DRF API &amp; Role-Based Security</div>
+      <p class="small text-muted mt-1 mb-0">Session authentication, hashed passwords, Student/Administrator roles, ownership enforcement, and PostgreSQL-ready ORM.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="it-stat-card h-100">
+      <div class="it-stat-label">Level 4</div>
+      <div class="fw-bold fs-6 mt-2">External API, Cache &amp; Background Jobs</div>
+      <p class="small text-muted mt-1 mb-0">Request-logging middleware, Redis-ready caching with invalidation, DRF throttling, and Celery deadline reminders.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

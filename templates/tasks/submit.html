@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Submit Work — {{ task.title }} — InternTrack{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="it-page-header">
+      <div>
+        <h1 class="it-page-title">Submit work</h1>
+        <p class="it-page-subtitle">Task: <strong>{{ task.title }}</strong> ({{ task.project.title }})</p>
+      </div>
+      <a class="btn btn-outline-secondary btn-sm" href="{% url 'task_detail' task.pk %}">Cancel</a>
+    </div>
+    <div class="it-card">
+      <div class="it-card-body">
+        <p class="small text-muted">Allowed attachments: PDF, PNG, JPG, TXT, DOCX, ZIP (max 5 MB). Submitting automatically marks the task as <em>Submitted</em> and triggers a confirmation notification.</p>
+        <form method="post" enctype="multipart/form-data" novalidate data-validate="true">
+          {% csrf_token %}
+          {% include "includes/form_fields.html" %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Submit deliverable</button>
+            <a class="btn btn-outline-secondary" href="{% url 'task_detail' task.pk %}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

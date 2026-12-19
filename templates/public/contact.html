@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Contact — InternTrack{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="it-page-header">
+      <div>
+        <h1 class="it-page-title">Contact</h1>
+        <p class="it-page-subtitle">Send a question or feedback. Submissions are validated client-side and server-side, saved to the database, and passed to a session receipt.</p>
+      </div>
+    </div>
+    <div class="it-card">
+      <div class="it-card-body">
+        <form method="post" novalidate data-validate="true">
+          {% csrf_token %}
+          {% include "includes/form_fields.html" %}
+          <button type="submit" class="btn btn-primary">Send message</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

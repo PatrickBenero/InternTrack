@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Features — InternTrack{% endblock %}
+{% block content %}
+<div class="it-page-header">
+  <div>
+    <h1 class="it-page-title">Platform Features</h1>
+    <p class="it-page-subtitle">Mapped across the four Cognifyz internship levels.</p>
+  </div>
+  <a class="btn btn-primary btn-sm" href="{% url 'register' %}">Get started</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="it-card h-100">
+      <div class="it-card-header fw-semibold">Level 1 — Beginner (Tasks 1 &amp; 2)</div>
+      <div class="it-card-body">
+        <ul class="small mb-0 d-grid gap-1">
+          <li>Structured HTML5 forms with CSRF tokens and Django GET/POST handling</li>
+          <li>Client-side JavaScript validation + server-side Django validation</li>
+          <li>Email format, phone regex, password complexity, and confirm-password checks</li>
+          <li>Password visibility toggles and dynamic validation feedback</li>
+          <li>Session-based confirmation receipts for contact and registration forms</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="it-card h-100">
+      <div class="it-card-header fw-semibold">Level 2 — Intermediate (Tasks 3 &amp; 4)</div>
+      <div class="it-card-body">
+        <ul class="small mb-0 d-grid gap-1">
+          <li>Responsive Bootstrap 5 + custom CSS interface with subtle transitions</li>
+          <li>Live password strength meter with missing-rule guidance</li>
+          <li>Conditional fields driven by <code>show_when</code> (hold reason, priority justification)</li>
+          <li>Dynamic quick-add task rows directly inside project detail pages</li>
+          <li>History API dashboard tab switching with browser back/forward support</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="it-card h-100">
+      <div class="it-card-header fw-semibold">Level 3 — Advanced (Tasks 5 &amp; 6)</div>
+      <div class="it-card-body">
+        <ul class="small mb-0 d-grid gap-1">
+          <li>Django REST Framework CRUD endpoints for Projects, Tasks, Submissions, Notifications</li>
+          <li>Pagination, filtering, search, ordering, and Fetch API live updates</li>
+          <li>Secure registration, login/logout, password hashing, and session auth</li>
+          <li>Student and Administrator role separation with strict ownership checks</li>
+          <li>PostgreSQL-ready database configuration controlled by environment variables</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="it-card h-100">
+      <div class="it-card-header fw-semibold">Level 4 — Expert (Tasks 7 &amp; 8)</div>
+      <div class="it-card-body">
+        <ul class="small mb-0 d-grid gap-1">
+          <li>External Nager.Date Public Holidays API with timeout and error handling</li>
+          <li>DRF rate limiting and scoped throttling (<code>anon</code>, <code>user</code>, <code>auth</code>, <code>external</code>)</li>
+          <li>Custom request-logging middleware with <code>X-Request-Duration-Ms</code> header</li>
+          <li>Redis-ready dashboard &amp; holiday caching with automatic signal invalidation</li>
+          <li>Celery background tasks for submission confirmations and deadline reminders</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

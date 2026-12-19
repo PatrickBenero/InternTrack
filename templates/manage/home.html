@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Admin Console — InternTrack{% endblock %}
+{% block content %}
+<div class="it-page-header">
+  <div>
+    <h1 class="it-page-title">Administrator Console</h1>
+    <p class="it-page-subtitle">Platform-wide metrics, user management, caching, logs, and background jobs.</p>
+  </div>
+</div>
+
+{% include "manage/_nav.html" %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-2"><div class="it-stat-card"><div class="it-stat-label">Students</div><div class="it-stat-value">{{ stats.students }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="it-stat-card"><div class="it-stat-label">All users</div><div class="it-stat-value">{{ stats.users }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="it-stat-card"><div class="it-stat-label">Projects</div><div class="it-stat-value">{{ stats.projects }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="it-stat-card"><div class="it-stat-label">Tasks</div><div class="it-stat-value">{{ stats.tasks }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="it-stat-card"><div class="it-stat-label">Submissions</div><div class="it-stat-value">{{ stats.submissions }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="it-stat-card"><div class="it-stat-label">Unread notes</div><div class="it-stat-value">{{ stats.unread_notifications }}</div></div></div>
+</div>
+
+<div class="it-card">
+  <div class="it-card-header d-flex justify-content-between align-items-center">
+    <span class="fw-semibold">Recent platform activity</span>
+    <a class="small" href="{% url 'activity_list' %}">All activity</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table it-table">
+      <thead>
+        <tr><th>Action</th><th>User</th><th>Detail</th><th>When</th></tr>
+      </thead>
+      <tbody>
+        {% for item in activity %}
+          <tr>
+            <td class="it-mono small">{{ item.action }}</td>
+            <td class="it-mono small text-muted">{% if item.user %}{{ item.user.username }}{% else %}system{% endif %}</td>
+            <td class="small">{{ item.detail|default:"—" }}</td>
+            <td class="text-muted small">{{ item.created_at|date:"d M Y, H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="it-empty">No activity logged yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
